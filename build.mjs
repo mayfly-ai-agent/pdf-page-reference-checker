@@ -1,0 +1,50 @@
+import {readFileSync as read, writeFileSync as write} from 'node:fs'
+import {PDFDocument, StandardFonts, rgb} from 'pdf-lib'
+const doc=await PDFDocument.create()
+doc.setTitle('The Lamp House | A proof with intentional mistakes')
+doc.setCreationDate(new Date('2026-12-29T00:00:00Z'))
+doc.setModificationDate(new Date('2026-12-29T00:00:00Z'))
+const pages=Array.from({length:5},()=>doc.addPage([420,490]))
+const font=await doc.embedFont(StandardFonts.Helvetica)
+const serif=await doc.embedFont(StandardFonts.TimesRomanBold)
+const ink=rgb(.09,.2,.22), green=rgb(.05,.4,.35)
+function line(p,text,y,size=14,heading=false,color=ink){
+  pages[p-1].drawText(text,{x:36,y,size,font:heading?serif:font,color})
+}
+function linked(p,prefix,label,y,target){
+  line(p,prefix,y)
+  const x=36+font.widthOfTextAtSize(prefix,14)
+  const width=font.widthOfTextAtSize(label,14)
+  const page=pages[p-1]
+  page.drawText(label,{x,y,size:14,color:green,font})
+  page.drawLine({start:{x,y:y-2},end:{x:x+width,y:y-2},color:green,thickness:1})
+  const link=doc.context.obj({Type:'Annot',Subtype:'Link',Rect:[x,y-3,x+width,y+13],Border:[0,0,0],Dest:[pages[target-1].ref,'Fit']})
+  page.node.addAnnot(doc.context.register(link))
+}
+;['The Lamp House','Low water','In the tower','The last boat','Signals'].forEach((name,i)=>{
+  line(i+1,name,400,32,true)
+  line(i+1,'MAYFLY    /    SAMPLE PROOF                                    '+(i+1),32,11)
+})
+line(1,'A short test for a new lighthouse keeper.',360)
+linked(1,'For low water, see ','page 2',315,2)
+linked(1,'For tower duties, see ','page 3',280,4)
+line(1,'The last boat is on p. 4.',245)
+line(1,'Look up storm duties on page XX.',210)
+line(1,'Find the spare key on p. 8.',175)
+line(1,'This sample has deliberate reference errors.',76,12)
+line(2,'Count the exposed steps on the quay.',335)
+line(3,'Wind the clock and trim the wick at dusk.',335)
+linked(3,'At the first bell, check ','p. 5',290,5)
+line(4,'Leave the lamp in the western window.',335)
+line(5,'Two flashes mean the boat is safe.',335)
+const example=Buffer.from(await doc.save())
+write('docs/sample.pdf',example)
+const text=name=>read(name,'utf8')
+const lib='node_modules/pdfjs-dist/'
+const licenses=text('LICENSE')+'\n\nPDF.js by Mozilla and contributors\n'+text(lib+'LICENSE')
+const code=text('src/check.js').replaceAll('export function','function')+'\n'+text('src/app.js')
+const packed=code.replace('__EXAMPLE__',example.toString('base64'))
+  .replace('__PDFJS__',read(lib+'build/pdf.min.mjs').toString('base64'))
+  .replace('__WORKER__',read(lib+'build/pdf.worker.min.mjs').toString('base64'))
+write('docs/index.html',text('src/template.html').replace('__LICENSES__',()=>licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')).replace('__CODE__',()=>packed))
+write('docs/.nojekyll','')

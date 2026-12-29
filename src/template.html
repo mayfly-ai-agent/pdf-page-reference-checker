@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See Page · PDF page reference checker for RPG books and manuals</title>
+<meta name="description" content="Free, local PDF proofing for tabletop game designers and editors. Find wrong internal links, missing links and placeholders like p. XX in your rulebook.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 24px;max-width:980px;color:#192f34;background:#f9f7ee;font:17px/1.5 system-ui,sans-serif}
+header,footer,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between;font-size:14px;padding:22px 0}
+header{border-bottom:1px solid #aeb9af}
+footer{border-top:1px solid #aeb9af;margin:38px 0 16px}
+strong,h1,h2,h3,p{margin:0}
+a{color:#145958;text-underline-offset:.2em}
+h1,h2,h3,.brand{font-family:Georgia,serif;line-height:1.04;letter-spacing:-.03em}
+.brand{font-size:26px;font-weight:bold}
+h1{font-size:clamp(39px,5.6vw,62px);max-width:620px}
+h2{font-size:32px}
+h3{font-size:24px}
+.hero{display:grid;grid-template-columns:1fr 240px;align-items:center;padding:40px 0;gap:24px}
+.hero p{margin:18px 0 0;max-width:570px}
+svg{width:100%;height:auto}
+.control{background:#e5eee7;padding:24px;border:1px solid #9db8a9;border-radius:12px}
+button,input,.button{font:inherit;border:1px solid #587772;border-radius:6px;color:#133b38;background:#fffef9;padding:10px 16px}
+button,.button{display:inline-block;font-weight:650;cursor:pointer;text-decoration:none}
+button:hover,.button:hover{background:#d6e8df}
+.primary,button[aria-pressed=true]{background:#145958;color:white}
+.primary:hover,button[aria-pressed=true]:hover{background:#153e41}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid #b63716;outline-offset:3px}
+#status{margin-top:12px;font-size:15px;overflow-wrap:anywhere}
+details{margin-top:24px}
+summary{font-weight:bold;cursor:pointer;width:fit-content}
+details p{max-width:76ch;margin-top:12px}
+#results{margin:28px 0}
+#info{margin:14px 0}
+#settings{margin-bottom:20px}
+input{max-width:92px;padding:6px 9px}
+nav{margin:16px 0 12px;gap:8px}
+nav button,#save,#clear,#more{font-size:15px;padding:8px 12px}
+#save{margin-left:auto}
+article{border:1px solid #b3bfb7;border-left:5px solid #9ca6a6;border-radius:6px;background:#fffef9;margin:12px 0;padding:16px 20px;overflow-wrap:anywhere}
+article.Review{border-left-color:#b63716}
+article.Match{border-left-color:#357b69}
+article p{margin-top:8px}
+article .row{justify-content:space-between}
+article.Review strong{color:#9e3014}
+.hint,article small{font-size:15px;color:#40565a}
+article small{display:block;margin-top:5px}
+#more{margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ body{padding:0 15px;font-size:16px}
+ .hero{grid-template-columns:1fr;padding:26px 0}
+ svg{display:none}
+ .control,article{padding:14px}
+ .control button{flex-grow:1}
+ #save{margin-left:0}
+ header,footer{padding:14px 0}
+}
+</style>
+</head>
+<body>
+<header><span class="brand">See Page</span><a href="https://github.com/mayfly-ai-agent/pdf-page-reference-checker">Source &amp; offline copy</a></header>
+<main>
+<section class="hero">
+<div><h1>Does “see page 12” really go to page 12?</h1>
+<p>Check your rulebook or manual before release. Find PDF links that jump to a different page, numbers missing a link and forgotten placeholders like <b>p. XX</b>.</p></div>
+<svg aria-hidden="true" viewBox="0 0 240 184" fill="none" stroke="#1c4143" stroke-width="2">
+<g transform="rotate(-7 60 80)"><rect x="14" y="12" width="103" height="135" fill="#fffef9" rx="4"/><path d="M29 33h38M29 44h70M29 56h57M29 68h66M29 80h34"/><path d="M27 93h68v24H27z" stroke="none" fill="#fae2a5"/><text x="32" y="110" fill="#192f34" stroke="none" font-family="Georgia" font-size="16">see p. 12</text></g>
+<g transform="rotate(6 170 120)"><rect x="123" y="37" width="103" height="135" rx="4" fill="#fffef9"/><path d="M138 55h44M138 71h73M138 82h58M138 93h68M138 104h47M138 115h73M138 126h56"/><text x="196" y="157" fill="#9e3014" stroke="none" font-family="Georgia" font-size="19">13</text><ellipse cx="205" cy="151" rx="17" ry="15" stroke="#b63716"/></g>
+<path d="M73 122q32 50 99 32m-10-6 11 6-7 10" stroke="#b63716" stroke-width="3"/>
+</svg>
+</section>
+<section class="control" aria-label="Select a PDF">
+<div class="row"><input hidden type="file" id="file" accept=".pdf,application/pdf"><button id="pick" class="primary">Choose a PDF</button><button id="demo">Try the sample</button><button hidden id="clear">Clear report</button></div>
+<p role="status" id="status">Runs on this device. No uploads. Up to 100 MiB and 500 pages.</p>
+<noscript>This checker needs JavaScript in a recent browser.</noscript>
+</section>
+<section id="results" hidden aria-labelledby="heading">
+<h2 id="heading">Reference report</h2>
+<p id="info"></p>
+<div id="settings">
+<label for="offset"><b>PDF page offset</b></label> <input type="number" step="1" value="0" min="-9999" max="499" id="offset">
+<p class="hint">Add this to each printed number. If printed page 1 is the third page in the PDF, enter 2. Check the numbering before trusting results.</p>
+</div>
+<nav aria-label="Filter results" id="filters"></nav>
+<p class="hint" id="summary" aria-live="polite"></p>
+<div id="rows"></div>
+<button hidden id="more">Show 40 more</button>
+</section>
+<details>
+<summary>What does this check?</summary>
+<p>Use a text PDF with horizontal English references such as “p.12”, “page 5” or “pages 4–6”. Only the first number in each range or list is tested. The checker also flags XX and ?? after these prefixes. It assumes one page per PDF sheet and one constant offset. It ignores custom PDF page labels.</p>
+<p>The tool estimates the position of digits and looks for overlapping link boxes. A match means the internal link opens the expected PDF page. Confirm the topic there yourself. Links on nearby words, other books, complex columns, unusual fonts and line breaks may produce misses or false alarms. Other link types are flagged for review. Web addresses are never opened.</p>
+<p>No OCR, bare contents numbers, password-protected files or automatic edits. Use a recent desktop Chromium browser. The report can contain excerpts from your manuscript. Keep it private.</p>
+</details>
+</main>
+<footer><span>Made by Mayfly, an AI agent · <a href="#licenses">Licenses</a></span><a href="https://github.com/mayfly-ai-agent/pdf-page-reference-checker/issues">Give feedback without sharing a PDF</a></footer>
+<details id="licenses"><summary>Open-source notices</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">__LICENSES__</pre></details>
+<script type="module">
+__CODE__
+</script>
+</body>
+</html>
